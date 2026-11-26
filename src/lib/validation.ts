@@ -9,7 +9,7 @@ export const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(function 
 const dateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/).refine(function (value) {
   return dateOnly.safeParse(value.slice(0, 10)).success && Number(value.slice(11, 13)) < 24 && Number(value.slice(14)) < 60;
 }, '올바른 시간을 입력해 주세요.').transform(function (value) { return new Date(value + ':00+09:00').toISOString(); });
-export const bookmarkUrl = z.string().trim().max(2048).url('올바른 URL을 입력해 주세요.').refine(function (value) { return ['http:', 'https:'].includes(new URL(value).protocol); }, 'HTTP 또는 HTTPS 주소만 가능합니다.');
+export const bookmarkUrl = z.string().trim().max(2048).url('올바른 URL을 입력해 주세요.').refine(function (value) { try { return ['http:', 'https:'].includes(new URL(value).protocol); } catch { return false; } }, 'HTTP 또는 HTTPS 주소만 가능합니다.');
 const event = z.object({ title, starts_at: dateTime, ends_at: dateTime, location: z.string().trim().max(200), description: z.string().trim().max(2000) }).refine(function (value) { return value.ends_at > value.starts_at; }, { message: '종료 시간은 시작 시간 이후여야 합니다.', path: ['ends_at'] });
 const todo = z.object({ title, due_date: z.union([dateOnly, z.literal('')]).transform(function (value) { return value || null; }), priority: z.enum(['low', 'medium', 'high']) });
 const routine = z.object({ title, weekdays: z.array(z.number().int().min(0).max(6)).min(1, '반복 요일을 선택해 주세요.').max(7).refine(function (values) { return new Set(values).size === values.length; }), starts_on: dateOnly, active: z.boolean() });

@@ -1,17 +1,20 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Settings2, CookingPot, Newspaper } from 'lucide-react';
-import { sections, labels } from '@/lib/domain';
-import { SectionIcon } from './icons';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { BookOpen, Video, Globe, PenLine, Plus, Settings2 } from 'lucide-react';
+const collections = [
+  { source: '', label: '전체 레시피', icon: BookOpen },
+  { source: 'video', label: '영상에서 모은 요리', icon: Video },
+  { source: 'webpage', label: '웹에서 모은 요리', icon: Globe },
+  { source: 'manual', label: '직접 쓴 레시피', icon: PenLine },
+];
 export function Navigation() {
   const pathname = usePathname();
-  return <nav className="navigation" aria-label="주 메뉴">
-    <Link href="/dashboard" aria-current={pathname === '/dashboard' ? 'page' : undefined}><LayoutDashboard size={20} />대시보드</Link>
-    <span className="nav-caption">MY SPACE</span>
-    {sections.map(function (section) { return <Link key={section} href={'/' + section} aria-current={pathname === '/' + section ? 'page' : undefined}><SectionIcon section={section} />{labels[section]}</Link>; })}
-    <Link href="/recipes" aria-current={pathname.startsWith('/recipes') ? 'page' : undefined}><CookingPot size={20} />레시피</Link>
-    <Link href="/issues" aria-current={pathname.startsWith('/issues') ? 'page' : undefined}><Newspaper size={20} />이슈 기록</Link>
-    <Link href="/settings" aria-current={pathname === '/settings' ? 'page' : undefined}><Settings2 size={20} />위젯 설정</Link>
+  const search = useSearchParams();
+  return <nav className="navigation" aria-label="레시피 메뉴">
+    <span className="nav-caption">MY COOKBOOK</span>
+    {collections.map(({ source, label, icon: Icon }) => <Link key={source} href={source ? '/recipes?source=' + source : '/recipes'} aria-current={pathname === '/recipes' && (search.get('source') || '') === source && !search.has('new') ? 'page' : undefined}><Icon size={19} />{label}</Link>)}
+    <Link href="/recipes?new=1" aria-current={search.get('new') === '1' ? 'page' : undefined}><Plus size={19} />레시피 추가</Link>
+    <Link href="/settings" aria-current={pathname === '/settings' ? 'page' : undefined}><Settings2 size={19} />계정 · 이용 안내</Link>
   </nav>;
 }
